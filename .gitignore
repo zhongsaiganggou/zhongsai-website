@@ -62,3 +62,9 @@ pnpm-lock.yaml
 
 # Agent files
 .agent/
+
+# IndexNow diff state（每个环境各自的状态，绝不入库；首次无状态即全量提交）
+.indexnow-state.json
+
+# 站点B v2 直传构建产物（deploy-pages-v2.sh 生成）
+dist-pages/

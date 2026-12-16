@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import Link from '@/components/Link';
 import { Check } from 'lucide-react';
 import { Image } from '@/components/ui/image';
 import { Badge } from '@/components/ui/badge';
@@ -76,7 +76,7 @@ export default function ProductArticle({ product, flip }: ProductArticleProps) {
 
         <div className="mt-6 flex flex-wrap gap-3">
           <Button asChild className="bg-accent text-accent-foreground hover:bg-accent/90 font-semibold">
-            <Link to="/contact">{t('common.getFreeQuote')}</Link>
+            <Link to="/contact#quote-form">{t('common.getFreeQuote')}</Link>
           </Button>
           <Button asChild variant="outline">
             <Link to="/projects">{t('common.viewRelatedProjects')}</Link>

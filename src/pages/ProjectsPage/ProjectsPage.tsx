@@ -3,26 +3,16 @@ import { motion } from 'framer-motion';
 import { MapPin, Quote, Star } from 'lucide-react';
 import Breadcrumb from '@/components/Breadcrumb';
 import CtaSection from '@/components/CtaSection';
-import ReferenceProjectsSection from './sections/ReferenceProjectsSection';
 import { Image } from '@/components/ui/image';
 import { MOCK_PROJECTS } from '@/data/projects';
 import { PROJECT_BILINGUAL, REGION_LABELS, type RegionFilter } from '@/lib/content';
 import { useLanguage, useT } from '@/lib/i18n';
+import { PAGE_SEO } from '@/lib/routes';
 import { useSeo } from '@/lib/seo';
 
-const REGION_OPTIONS: RegionFilter[] = ['all', 'southeast-asia', 'middle-east', 'africa', 'latin-america'];
+const REGION_OPTIONS: RegionFilter[] = ['all', 'southeast-asia', 'greater-china', 'middle-east', 'africa', 'latin-america'];
 
-const SEO = {
-  en: {
-    title: 'Steel Structure Projects | 60+ Countries Export Cases | ZhongSai',
-    description:
-      'Real steel structure export projects in Southeast Asia, Middle East, Africa and Latin America — area, steel weight, duration and client reviews. Get your quote!',
-  },
-  zh: {
-    title: '钢结构项目案例 | 出口 60+ 国家 | 中赛钢构',
-    description: '中赛钢构东南亚、中东、非洲与拉美真实出口案例，含面积、用钢量、工期与客户评价。点击免费获取报价！',
-  },
-};
+const SEO = PAGE_SEO.projects;
 
 export default function ProjectsPage() {
   const [region, setRegion] = useState<RegionFilter>('all');
@@ -97,33 +87,40 @@ export default function ProjectsPage() {
                           {bi.location[lang]}
                         </p>
                       </div>
-                      <dl className="grid grid-cols-3 gap-3 rounded-lg bg-muted/50 p-3 text-center">
+                      <dl className="grid grid-cols-2 gap-3 rounded-lg bg-muted/50 p-3 text-center">
                         <div>
                           <dt className="text-xs text-muted-foreground">{t('projects.area')}</dt>
-                          <dd className="mt-0.5 text-sm font-semibold tabular-nums">{p.area}</dd>
+                          <dd className="mt-0.5 text-base font-bold tabular-nums">{p.area ?? '—'}</dd>
                         </div>
                         <div>
                           <dt className="text-xs text-muted-foreground">{t('projects.steelWeight')}</dt>
-                          <dd className="mt-0.5 text-sm font-semibold tabular-nums">{p.steelWeight}</dd>
-                        </div>
-                        <div>
-                          <dt className="text-xs text-muted-foreground">{t('projects.duration')}</dt>
-                          <dd className="mt-0.5 text-sm font-semibold tabular-nums">{p.duration}</dd>
+                          <dd className="mt-0.5 text-base font-bold tabular-nums">{p.steelWeight}</dd>
                         </div>
                       </dl>
-                      <div className="flex items-center gap-1" aria-label={`${t('projects.ratingAria')} ${p.rating} / 5`}>
-                        {[1, 2, 3, 4, 5].map((n) => (
-                          <Star
-                            key={n}
-                            className={`size-4 ${n <= p.rating ? 'fill-accent text-accent' : 'text-muted-foreground/40'}`}
-                          />
-                        ))}
+                      <div className="flex flex-wrap items-center gap-1">
+                        {p.rating !== undefined && (
+                          <span
+                            className="flex items-center gap-1"
+                            aria-label={`${t('projects.ratingAria')} ${p.rating} / 5`}
+                          >
+                            {[1, 2, 3, 4, 5].map((n) => (
+                              <Star
+                                key={n}
+                                className={`size-4 ${n <= p.rating ? 'fill-accent text-accent' : 'text-muted-foreground/40'}`}
+                              />
+                            ))}
+                          </span>
+                        )}
                         <span className="ml-2 text-xs text-muted-foreground">{bi.productType[lang]}</span>
                       </div>
-                      <blockquote className="flex gap-2 rounded-lg border-l-2 border-accent bg-muted/30 p-3 text-sm text-muted-foreground">
-                        <Quote className="size-4 shrink-0 text-accent" />
-                        “{bi.testimonial[lang]}”
-                      </blockquote>
+                      {bi.testimonial ? (
+                        <blockquote className="flex gap-2 rounded-lg border-l-2 border-accent bg-muted/30 p-3 text-sm text-muted-foreground">
+                          <Quote className="size-4 shrink-0 text-accent" />
+                          “{bi.testimonial[lang]}”
+                        </blockquote>
+                      ) : bi.note ? (
+                        <p className="rounded-lg bg-muted/30 p-3 text-sm text-muted-foreground">{bi.note[lang]}</p>
+                      ) : null}
                     </div>
                   </motion.article>
                 );
@@ -132,8 +129,6 @@ export default function ProjectsPage() {
           )}
         </div>
       </section>
-
-      <ReferenceProjectsSection />
 
       <CtaSection />
     </div>

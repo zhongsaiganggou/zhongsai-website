@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { Link } from 'react-router-dom';
+import Link from '@/components/Link';
 import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { Image } from '@/components/ui/image';

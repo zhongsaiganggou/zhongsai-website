@@ -6,12 +6,14 @@ export interface IInquiry {
   name: string;
   email: string;
   phone: string;
+  wechatId: string; // 微信号 (必填, 便于快速联系)
   country: string;
   productType: string; // 6 大产品系列之一或 Other
   buildingArea: string;
   usage: string;
   specialRequirements?: string;
   message: string;
+  attachments?: string[]; // 附件文件名列表 (文件本体经 WhatsApp / 邮件发送)
   submittedAt: string; // ISO 时间戳
   source: 'mock' | 'user';
 }

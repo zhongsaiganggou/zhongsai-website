@@ -1,7 +1,9 @@
 import { useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import Link, { NavLink } from '@/components/Link';
 import { Menu, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Image } from '@/components/ui/image';
+import { assetUrl } from '@/lib/images';
 import { useLanguage, useT } from '@/lib/i18n';
 import type { TranslationKey } from '@/lib/translations';
 
@@ -48,9 +50,11 @@ export default function Header() {
     <header className="sticky top-0 z-50 w-full bg-background/80 backdrop-blur-md border-b border-border/30">
       <div className="max-w-7xl mx-auto px-4 md:px-6 flex h-16 items-center justify-between gap-4">
         <Link to="/" className="flex items-center gap-2.5 shrink-0" aria-label="ZhongSai Steel Structure home">
-          <div className="size-9 rounded-md bg-primary text-primary-foreground flex items-center justify-center text-sm font-bold">
-            ZS
-          </div>
+          <Image
+            src={assetUrl('/images/logo-zhongsai.png')}
+            alt="ZhongSai Steel Structure logo"
+            className="size-9 shrink-0"
+          />
           <div className="leading-tight">
             <div className="font-bold text-foreground">ZhongSai</div>
             <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Steel Structure</div>
@@ -79,7 +83,7 @@ export default function Header() {
         <div className="hidden lg:flex items-center gap-3 shrink-0">
           <LangToggle />
           <Button asChild className="bg-accent text-accent-foreground hover:bg-accent/90 font-semibold">
-            <Link to="/contact">{t('nav.getQuote')}</Link>
+            <Link to="/contact#quote-form">{t('nav.getQuote')}</Link>
           </Button>
         </div>
 
@@ -115,7 +119,7 @@ export default function Header() {
             </NavLink>
           ))}
           <Button asChild className="w-full mt-2 bg-accent text-accent-foreground hover:bg-accent/90 font-semibold">
-            <Link to="/contact" onClick={() => setOpen(false)}>
+            <Link to="/contact#quote-form" onClick={() => setOpen(false)}>
               {t('nav.getQuote')}
             </Link>
           </Button>

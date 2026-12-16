@@ -1,0 +1,62 @@
+{
+  "home": {
+    "en": {
+      "title": "Steel Structure Manufacturer & Prefab Steel Building Factory | ZhongSai",
+      "description": "ZhongSai is a leading steel structure manufacturer in China with 100,000 sqm factory, 100,000 tons annual capacity. Export to 40+ countries. Get free quote!"
+    },
+    "zh": {
+      "title": "钢结构厂家中赛 | 预制钢结构建筑源头工厂",
+      "description": "中赛钢构是中国领先的钢结构制造企业：10 万㎡生产基地、年产能 10 万吨、出口 40+ 国家。ISO9001/CIDB 认证，24 小时内免费报价！"
+    }
+  },
+  "products": {
+    "en": {
+      "title": "Steel Structure Products | Workshop, Warehouse, Garage | ZhongSai",
+      "description": "Explore 6 prefab steel building series: workshops, warehouses, garages, commercial, agricultural and special steel structures. Specs included. Get your free quote!"
+    },
+    "zh": {
+      "title": "钢结构产品系列 | 厂房·仓库·车库 | 中赛钢构",
+      "description": "中赛六大预制钢结构产品系列：厂房、仓库、车库、商业、农业与特殊钢结构建筑。规格参数齐全，24 小时内免费报价！"
+    }
+  },
+  "solutions": {
+    "en": {
+      "title": "Industry Solutions | Steel Buildings by Application | ZhongSai",
+      "description": "Steel structure solutions for manufacturing, logistics, retail, public, agricultural, mining, aviation and special applications. Pain points solved. Get a free quote!"
+    },
+    "zh": {
+      "title": "钢结构行业解决方案 | 按应用场景选型 | 中赛钢构",
+      "description": "覆盖工业制造、物流仓储、商业零售、公共建筑、农业养殖、矿业能源、航空与特殊用途的钢结构解决方案，免费获取方案与报价！"
+    }
+  },
+  "projects": {
+    "en": {
+      "title": "Steel Structure Projects | 40+ Countries Export Cases | ZhongSai",
+      "description": "90,000+ tons of delivered steelwork: Singapore LTA & Changi Airport, Macao landmarks, HK infrastructure plus Middle East, Africa & Latin America export cases. Get a quote!"
+    },
+    "zh": {
+      "title": "钢结构项目案例 | 出口 40+ 国家 | 中赛钢构",
+      "description": "9 万吨交付记录：新加坡 LTA 地铁与樟宜机场、澳门地标、香港基建及中东非洲拉美出口案例。点击免费获取报价！"
+    }
+  },
+  "about": {
+    "en": {
+      "title": "About ZhongSai | Steel Structure Manufacturer Since 2003",
+      "description": "20+ years steel structure manufacturer: 100,000 sqm dual bases, 300+ workers, ISO 9001 & CIDB certified, 700+ containers exported in 2025. Meet our factory!"
+    },
+    "zh": {
+      "title": "关于中赛钢构 | 20 年钢结构制造与出口",
+      "description": "中赛钢构：10 万㎡双生产基地、300+ 工人、ISO 9001 与 CIDB 认证，2025 年出口超 700 标准箱。了解我们的工厂与团队！"
+    }
+  },
+  "contact": {
+    "en": {
+      "title": "Get a Free Quote | Steel Structure Supplier | ZhongSai",
+      "description": "Request a free steel structure quote from ZhongSai — 20 days delivery, export to 40+ countries, 24-hour response via WhatsApp, email or inquiry form."
+    },
+    "zh": {
+      "title": "免费获取钢结构报价 | 中赛钢构",
+      "description": "向中赛钢构提交询盘：常规 20 天交货、出口 40+ 国家、24 小时内响应。支持 WhatsApp、邮件与在线表单。"
+    }
+  }
+}

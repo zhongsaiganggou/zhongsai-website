@@ -30,7 +30,7 @@ export const MOCK_FAQS: IFaq[] = [
   {
     id: '5',
     question: 'Which countries do you export to?',
-    answer: 'We have exported to 60+ countries, with core markets in Southeast Asia, the Middle East, Africa, and Latin America. Over 700 containers shipped in 2025.',
+    answer: 'We have exported to 40+ countries, with core markets in Southeast Asia, the Middle East, Africa, and Latin America. Over 700 containers shipped in 2025.',
   },
   {
     id: '6',

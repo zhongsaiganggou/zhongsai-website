@@ -17,6 +17,7 @@ export interface ICompany {
   whatsapp: string
   email: string
   phone: string
+  wecomUrl: string // 企业微信添加链接 (work.weixin.qq.com 官方深链)
   addresses: { city: string; address: string }[]
 }
 
@@ -39,6 +40,10 @@ export interface ITeamGroup {
   description: string
 }
 
+// WhatsApp 号码（2026-12-13 用户拍板：展示号与询盘跳转号统一为 B 号 8613192007378 / +86 131 9200 7378）
+// INQUIRY_WHATSAPP 为 wa.me 用的纯数字形态，MOCK_COMPANY.whatsapp / phone 为展示形态
+export const INQUIRY_WHATSAPP = '8613192007378';
+
 export const MOCK_COMPANY: ICompany = {
   id: '1',
   name: 'ZhongSai Steel Structure',
@@ -50,14 +55,17 @@ export const MOCK_COMPANY: ICompany = {
   factoryArea: '100,000 sqm',
   capacity: '100,000 tons/year',
   workers: 300,
-  countries: 60,
+  countries: 40,
   containersExported: 700,
   certifications: ['ISO 9001', 'CIDB Malaysia', 'Independent Customs Declaration'],
   standards: ['GB', 'ASTM', 'EN'],
-  whatsapp: '+8613800000000',
-  email: 'sales@zhongsai-steel.com',
-  phone: '+86-755-8888-8888',
+  whatsapp: '+86 131 9200 7378',
+
+  email: 'zb@zhongsai-steelstructure.com',
+  phone: '+86 131 9200 7378',
+  wecomUrl: 'https://work.weixin.qq.com/ca/cawcdecda029b5c',
   addresses: [
+    { city: 'Shenzhen', address: 'Room 801, Building C, Qianhai Financial Center, No. 6 Yihai Road, Qianhai Shenzhen-Hong Kong Cooperation Zone, Shenzhen' },
     { city: 'Dongguan', address: 'Modern Factory Base, Dongguan, Guangdong, China' },
     { city: 'Huizhou', address: 'Production Base, Huizhou, Guangdong, China' },
   ],

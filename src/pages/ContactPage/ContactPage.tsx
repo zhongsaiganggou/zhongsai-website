@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { toast } from 'sonner';
-import { CheckCircle2, Clock, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Clock, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
 import Breadcrumb from '@/components/Breadcrumb';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -11,48 +12,22 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { MOCK_COMPANY } from '@/data/company';
+import { INQUIRY_WHATSAPP, MOCK_COMPANY } from '@/data/company';
+import { ALL_COUNTRIES } from '@/data/countries';
 import { MOCK_PRODUCTS } from '@/data/products';
 import { COMPANY_ADDRESSES_BILINGUAL, PRODUCT_BILINGUAL } from '@/lib/content';
 import { saveInquiry, type IInquiry } from '@/lib/inquiries';
 import { UniversalLink } from '@lark-apaas/client-toolkit-lite';
 import { useLanguage, useT } from '@/lib/i18n';
+import { PAGE_SEO } from '@/lib/routes';
 import { useSeo } from '@/lib/seo';
 
-const COUNTRIES = [
-  'Malaysia',
-  'Indonesia',
-  'Thailand',
-  'Vietnam',
-  'Philippines',
-  'Saudi Arabia',
-  'United Arab Emirates',
-  'Qatar',
-  'Nigeria',
-  'Ghana',
-  'Kenya',
-  'Ethiopia',
-  'Brazil',
-  'Mexico',
-  'Peru',
-  'Colombia',
-  'Other',
-];
-
-const SEO = {
-  en: {
-    title: 'Get a Free Quote | Steel Structure Supplier | ZhongSai',
-    description:
-      'Request a free steel structure quote from ZhongSai — 20 days delivery, export to 60+ countries, 24-hour response via WhatsApp, email or inquiry form.',
-  },
-  zh: {
-    title: '免费获取钢结构报价 | 中赛钢构',
-    description: '向中赛钢构提交询盘：常规 20 天交货、出口 60+ 国家、24 小时内响应。支持 WhatsApp、邮件与在线表单。',
-  },
-};
+const SEO = PAGE_SEO.contact;
 
 export default function ContactPage() {
-  const [submitted, setSubmitted] = useState(false);
+  // 提交结果: null = 未提交; opened=true = WhatsApp 已打开; false = 被拦截需手动点击
+  const [handoff, setHandoff] = useState<{ url: string; opened: boolean } | null>(null);
+  const location = useLocation();
   const { lang } = useLanguage();
   const t = useT();
 
@@ -61,15 +36,16 @@ export default function ContactPage() {
 
   // 校验 schema: 错误信息随语言切换
   const inquirySchema = z.object({
-    name: z.string().min(2, t('contact.error.name')),
-    email: z.string().email(t('contact.error.email')),
+    name: z.string().optional(),
+    email: z.string().email(t('contact.error.email')).or(z.literal('')).optional(),
     phone: z.string().min(6, t('contact.error.phone')),
+    wechatId: z.string().min(1, t('contact.error.wechat')),
     country: z.string().min(1, t('contact.error.country')),
     productType: z.string().min(1, t('contact.error.productType')),
-    buildingArea: z.string().min(1, t('contact.error.area')),
-    usage: z.string().min(2, t('contact.error.usage')),
+    buildingArea: z.string().optional(),
+    usage: z.string().optional(),
     specialRequirements: z.string().optional(),
-    message: z.string().min(5, t('contact.error.message')),
+    message: z.string().optional(),
   });
 
   type InquiryFormValues = z.infer<typeof inquirySchema>;
@@ -86,6 +62,7 @@ export default function ContactPage() {
       name: '',
       email: '',
       phone: '',
+      wechatId: '',
       country: '',
       productType: '',
       buildingArea: '',
@@ -97,25 +74,89 @@ export default function ContactPage() {
 
   useSeo(SEO[lang].title, SEO[lang].description);
 
+  // Get Quote 跳转 (#quote-form): 挂载 / hash 变化时滚动到表单, 配合 scroll-mt-24 避开固定 Topbar
+  useEffect(() => {
+    if (location.hash !== '#quote-form') return;
+    const timer = window.setTimeout(() => {
+      document.getElementById('quote-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 80);
+    return () => window.clearTimeout(timer);
+  }, [location.hash]);
+
+  // 把表单内容整理成 WhatsApp 预填消息（中英各一套），让询盘真正离开浏览器
+  const buildWhatsAppMessage = (values: InquiryFormValues) => {
+    const rows: [string, string][] =
+      lang === 'zh'
+        ? [
+            ['姓名', values.name || '-'],
+            ['电话 / WhatsApp', values.phone],
+            ['微信', values.wechatId],
+            ['邮箱', values.email || '-'],
+            ['国家 / 地区', values.country],
+            ['产品类型', values.productType],
+            ['建筑面积', values.buildingArea || '-'],
+            ['用途', values.usage || '-'],
+            ['特殊要求', values.specialRequirements || '-'],
+            ['需求说明', values.message || '-'],
+          ]
+        : [
+            ['Name', values.name || '-'],
+            ['Phone / WhatsApp', values.phone],
+            ['WeChat', values.wechatId],
+            ['Email', values.email || '-'],
+            ['Country', values.country],
+            ['Product type', values.productType],
+            ['Building area', values.buildingArea || '-'],
+            ['Usage', values.usage || '-'],
+            ['Special requirements', values.specialRequirements || '-'],
+            ['Message', values.message || '-'],
+          ];
+    const header = lang === 'zh' ? '【中赛钢构 · 网站询盘】' : '[ZhongSai website inquiry]';
+    return [header, ...rows.map(([k, v]) => `${k}: ${v}`)].join('\n');
+  };
+
   const onSubmit = (values: InquiryFormValues) => {
+    // 1) 浏览器留底（submit 失败也不丢线索，团队后续可核对）
     const inquiry: IInquiry = {
       id: `inq_${Date.now()}`,
-      ...values,
+      name: values.name ?? '',
+      email: values.email ?? '',
+      phone: values.phone,
+      wechatId: values.wechatId,
+      country: values.country,
+      productType: values.productType,
+      buildingArea: values.buildingArea ?? '',
+      usage: values.usage ?? '',
       specialRequirements: values.specialRequirements ?? '',
+      message: values.message ?? '',
       submittedAt: new Date().toISOString(),
       source: 'user',
     };
     saveInquiry(inquiry);
+
+    // 2) 生成 WhatsApp 深链并真实跳转（询盘离开浏览器才算送到）
+    const url = `https://wa.me/${INQUIRY_WHATSAPP}?text=${encodeURIComponent(buildWhatsAppMessage(values))}`;
+    let opened = false;
+    try {
+      const win = window.open(url, '_blank', 'noopener,noreferrer');
+      opened = Boolean(win);
+    } catch {
+      opened = false;
+    }
+
+    if (opened) {
+      toast.success(t('contact.toastSuccess'));
+    } else {
+      toast.error(t('contact.toastFail'));
+    }
+    setHandoff({ url, opened });
     reset();
-    setSubmitted(true);
-    toast.success(t('contact.toastSuccess'));
   };
 
-  const waUrl = `https://wa.me/${MOCK_COMPANY.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(
-    t('common.whatsappPrefill'),
-  )}`;
+  const waUrl = `https://wa.me/${INQUIRY_WHATSAPP}?text=${encodeURIComponent(t('common.whatsappPrefill'))}`;
 
-  const baseLabel = (city: string) => (lang === 'zh' ? `${city}${t('contact.baseLabel')}` : `${city} ${t('contact.baseLabel')}`);
+  const baseLabel = (city: string, isOffice?: boolean) =>
+    isOffice ? city : lang === 'zh' ? `${city}${t('contact.baseLabel')}` : `${city} ${t('contact.baseLabel')}`;
 
   return (
     <div>
@@ -131,27 +172,35 @@ export default function ContactPage() {
         <div className="max-w-7xl mx-auto px-4 md:px-6 grid gap-8 lg:grid-cols-5">
           {/* 左: 报价表单 (60%) */}
           <div className="lg:col-span-3">
-            {submitted ? (
-              <Card className="border-success/40">
+            {handoff ? (
+              <Card className={handoff.opened ? 'border-success/40' : 'border-accent/50'}>
                 <CardContent className="p-8 text-center space-y-4">
-                  <CheckCircle2 className="mx-auto size-12 text-success" />
-                  <CardTitle className="text-2xl">{t('contact.success.title')}</CardTitle>
-                  <p className="text-muted-foreground">{t('contact.success.body')}</p>
+                  {handoff.opened ? (
+                    <CheckCircle2 className="mx-auto size-12 text-success" />
+                  ) : (
+                    <AlertTriangle className="mx-auto size-12 text-accent" />
+                  )}
+                  <CardTitle className="text-2xl">
+                    {handoff.opened ? t('contact.success.title') : t('contact.fail.title')}
+                  </CardTitle>
+                  <p className="text-muted-foreground">
+                    {handoff.opened ? t('contact.success.body') : t('contact.fail.body')}
+                  </p>
                   <div className="flex flex-wrap justify-center gap-3 pt-2">
                     <Button asChild className="bg-success text-success-foreground hover:bg-success/90">
-                      <UniversalLink to={waUrl} target="_blank" rel="noreferrer">
+                      <UniversalLink to={handoff.url} target="_blank" rel="noreferrer">
                         <MessageCircle className="mr-1 size-4" />
-                        {t('contact.success.whatsapp')}
+                        {handoff.opened ? t('contact.success.whatsapp') : t('contact.fail.whatsapp')}
                       </UniversalLink>
                     </Button>
-                    <Button variant="outline" onClick={() => setSubmitted(false)}>
+                    <Button variant="outline" onClick={() => setHandoff(null)}>
                       {t('contact.success.again')}
                     </Button>
                   </div>
                 </CardContent>
               </Card>
             ) : (
-              <Card>
+              <Card id="quote-form" className="scroll-mt-24">
                 <CardHeader>
                   <CardTitle>{t('contact.form.title')}</CardTitle>
                 </CardHeader>
@@ -159,14 +208,14 @@ export default function ContactPage() {
                   <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid gap-5 sm:grid-cols-2">
                     <div className="space-y-1.5">
                       <Label htmlFor="name">
-                        {t('contact.label.name')} <span className="text-destructive">*</span>
+                        {t('contact.label.name')}
                       </Label>
                       <Input id="name" placeholder={t('contact.placeholder.name')} {...register('name')} />
                       {errors.name && <p className="text-xs text-destructive">{errors.name.message}</p>}
                     </div>
                     <div className="space-y-1.5">
                       <Label htmlFor="email">
-                        {t('contact.label.email')} <span className="text-destructive">*</span>
+                        {t('contact.label.email')}
                       </Label>
                       <Input id="email" type="email" placeholder={t('contact.placeholder.email')} {...register('email')} />
                       {errors.email && <p className="text-xs text-destructive">{errors.email.message}</p>}
@@ -177,6 +226,14 @@ export default function ContactPage() {
                       </Label>
                       <Input id="phone" placeholder={t('contact.placeholder.phone')} {...register('phone')} />
                       {errors.phone && <p className="text-xs text-destructive">{errors.phone.message}</p>}
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="wechatId">
+                        {t('contact.label.wechat')} <span className="text-destructive">*</span>
+                      </Label>
+                      <Input id="wechatId" placeholder={t('contact.placeholder.wechat')} {...register('wechatId')} />
+                      {errors.wechatId && <p className="text-xs text-destructive">{errors.wechatId.message}</p>}
+                      <p className="text-xs text-muted-foreground">{t('contact.hint.wechat')}</p>
                     </div>
                     <div className="space-y-1.5">
                       <Label>
@@ -191,7 +248,7 @@ export default function ContactPage() {
                               <SelectValue placeholder={t('contact.placeholder.country')} />
                             </SelectTrigger>
                             <SelectContent>
-                              {COUNTRIES.map((c) => (
+                              {ALL_COUNTRIES.map((c) => (
                                 <SelectItem key={c} value={c}>
                                   {c}
                                 </SelectItem>
@@ -228,14 +285,14 @@ export default function ContactPage() {
                     </div>
                     <div className="space-y-1.5">
                       <Label htmlFor="buildingArea">
-                        {t('contact.label.area')} <span className="text-destructive">*</span>
+                        {t('contact.label.area')}
                       </Label>
                       <Input id="buildingArea" placeholder={t('contact.placeholder.area')} {...register('buildingArea')} />
                       {errors.buildingArea && <p className="text-xs text-destructive">{errors.buildingArea.message}</p>}
                     </div>
-                    <div className="space-y-1.5 sm:col-span-2">
+                    <div className="space-y-1.5">
                       <Label htmlFor="usage">
-                        {t('contact.label.usage')} <span className="text-destructive">*</span>
+                        {t('contact.label.usage')}
                       </Label>
                       <Input id="usage" placeholder={t('contact.placeholder.usage')} {...register('usage')} />
                       {errors.usage && <p className="text-xs text-destructive">{errors.usage.message}</p>}
@@ -250,7 +307,7 @@ export default function ContactPage() {
                     </div>
                     <div className="space-y-1.5 sm:col-span-2">
                       <Label htmlFor="message">
-                        {t('contact.label.message')} <span className="text-destructive">*</span>
+                        {t('contact.label.message')}
                       </Label>
                       <Textarea
                         id="message"
@@ -259,6 +316,12 @@ export default function ContactPage() {
                         {...register('message')}
                       />
                       {errors.message && <p className="text-xs text-destructive">{errors.message.message}</p>}
+                    </div>
+                    <div className="space-y-1.5 sm:col-span-2">
+                      <Label>图纸 / 照片 · Drawings & photos</Label>
+                      <p className="rounded-md border border-dashed border-border bg-muted/30 px-4 py-3 text-sm text-muted-foreground">
+                        {t('contact.attachments.note')}
+                      </p>
                     </div>
                     <div className="sm:col-span-2">
                       <Button
@@ -309,13 +372,18 @@ export default function ContactPage() {
                     <div className="text-sm font-medium">{MOCK_COMPANY.email}</div>
                   </div>
                 </UniversalLink>
-                <div className="flex items-center gap-3 rounded-lg border border-border/40 p-3">
+                <UniversalLink
+                  to={MOCK_COMPANY.wecomUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex items-center gap-3 rounded-lg border border-border/40 p-3 hover:bg-accent/10 transition-colors"
+                >
                   <MessageCircle className="size-4 text-primary" />
                   <div>
                     <div className="text-xs text-muted-foreground">{t('contact.wechat.label')}</div>
                     <div className="text-sm font-medium">{t('contact.wechat.desc')}</div>
                   </div>
-                </div>
+                </UniversalLink>
               </CardContent>
             </Card>
 
@@ -338,7 +406,7 @@ export default function ContactPage() {
                   <div key={addr.city.en} className="flex items-start gap-3">
                     <MapPin className="mt-0.5 size-4 shrink-0 text-primary" />
                     <div>
-                      <div className="text-sm font-medium">{baseLabel(addr.city[lang])}</div>
+                      <div className="text-sm font-medium">{baseLabel(addr.city[lang], addr.isOffice)}</div>
                       <div className="text-sm text-muted-foreground">{addr.address[lang]}</div>
                     </div>
                   </div>

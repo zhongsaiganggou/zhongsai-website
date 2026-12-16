@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://zs-steelstructure.com/sitemap.xml

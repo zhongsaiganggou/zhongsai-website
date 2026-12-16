@@ -1,4 +1,6 @@
 // EXPORTS: IProduct, MOCK_PRODUCTS
+import { assetUrl } from '@/lib/images';
+
 export interface IProduct {
   id: string
   name: string
@@ -25,7 +27,7 @@ export const MOCK_PRODUCTS: IProduct[] = [
     load: '5-50t crane',
     scenes: '工业制造、加工厂、装配厂',
     advantages: '数控下料精度1mm，焊缝探伤99.9%合格，三级质检',
-    imageUrl: '/spark/app/app_17cj5rqdht1/runtime/api/v1/storage/object/bucket_aadkq7wpmlklo_static/static%2Faadlddyseduhw_ve_miaoda',
+    imageUrl: assetUrl('/images/prod-workshop.jpg'),
   },
   {
     id: '2',
@@ -38,20 +40,20 @@ export const MOCK_PRODUCTS: IProduct[] = [
     load: 'Standard',
     scenes: '物流仓储、冷库、配送中心',
     advantages: '保温夹芯板可选，卸货平台一体化配套',
-    imageUrl: '/spark/app/app_17cj5rqdht1/runtime/api/v1/storage/object/bucket_aadkq7wpmlklo_static/static%2Faadldd2imvyiw_ve_miaoda',
+    imageUrl: assetUrl('/images/prod-warehouse.jpg'),
   },
   {
     id: '3',
-    name: '钢结构飞机库',
-    enName: 'Steel Hangar',
-    description: '大跨度无柱设计，最大跨度50米以上，配备大型推拉门',
-    span: 'Max 50m+',
-    eaveHeight: '10-15m',
+    name: '钢结构车库',
+    enName: 'Steel Garage Building',
+    description: '单跨最大24米，卷帘门/提升门可选，可做二层办公隔层，安装快速',
+    span: 'Max 24m',
+    eaveHeight: '3-6m',
     steelGrade: 'Q355B',
-    load: 'Sliding door',
-    scenes: '飞机库、直升机库、维修机库',
-    advantages: '无柱大空间，大型推拉门定制',
-    imageUrl: '/spark/app/app_17cj5rqdht1/runtime/api/v1/storage/object/bucket_aadkq7wpmlklo_static/static%2Faadldd2rfe6qw_ve_miaoda',
+    load: 'Roller door',
+    scenes: '家用车库、商用车库、车队车库',
+    advantages: '性价比高，快速安装，门型丰富可定制',
+    imageUrl: assetUrl('/images/prod-garage.jpg'),
   },
   {
     id: '4',
@@ -64,7 +66,7 @@ export const MOCK_PRODUCTS: IProduct[] = [
     load: 'Multi-storey',
     scenes: '超市、商场、4S店、展厅',
     advantages: '玻璃幕墙采光顶，多层隔层设计',
-    imageUrl: '/spark/app/app_17cj5rqdht1/runtime/api/v1/storage/object/bucket_aadkq7wpmlklo_static/static%2Faadldd3ly52mw_ve_miaoda',
+    imageUrl: assetUrl('/images/prod-commercial.jpg'),
   },
   {
     id: '5',
@@ -77,7 +79,7 @@ export const MOCK_PRODUCTS: IProduct[] = [
     load: 'Anti-corrosion',
     scenes: '养殖棚、温室、粮仓、农产品加工',
     advantages: '耐氨气防腐，通风保温，抗风雪',
-    imageUrl: '/spark/app/app_17cj5rqdht1/runtime/api/v1/storage/object/bucket_aadkq7wpmlklo_static/static%2Faadldd2imvylw_ve_miaoda',
+    imageUrl: assetUrl('/images/prod-agricultural.jpg'),
   },
   {
     id: '6',
@@ -90,6 +92,6 @@ export const MOCK_PRODUCTS: IProduct[] = [
     load: 'Modular',
     scenes: '加油站、收费站、岗亭、临时建筑',
     advantages: '异形定制，模块化可搬迁，防火防腐',
-    imageUrl: '/spark/app/app_17cj5rqdht1/runtime/api/v1/storage/object/bucket_aadkq7wpmlklo_static/static%2Faadldd2nqnwes_ve_miaoda',
+    imageUrl: assetUrl('/images/prod-special.jpg'),
   },
 ]
