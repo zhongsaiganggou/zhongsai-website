@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { Link } from 'react-router-dom';
+import Link from '@/components/Link';
 import { Clock, RefreshCw, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useT } from '@/lib/i18n';
@@ -37,7 +37,7 @@ function CtaSection() {
           size="lg"
           className="mt-10 bg-accent text-accent-foreground hover:bg-accent/90 text-base font-semibold"
         >
-          <Link to="/contact">{t('common.getFreeQuote')}</Link>
+          <Link to="/contact#quote-form">{t('common.getFreeQuote')}</Link>
         </Button>
       </div>
     </section>

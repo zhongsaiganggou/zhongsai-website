@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
+import Link from '@/components/Link';
 import { ArrowRight } from 'lucide-react';
 import Breadcrumb from '@/components/Breadcrumb';
 import CtaSection from '@/components/CtaSection';
@@ -7,19 +8,10 @@ import { Button } from '@/components/ui/button';
 import { MOCK_SOLUTIONS } from '@/data/solutions';
 import { PRODUCT_BILINGUAL, SOLUTION_BILINGUAL, SOLUTION_SLUG_TO_PRODUCT_ID } from '@/lib/content';
 import { useLanguage, useT } from '@/lib/i18n';
+import { PAGE_SEO } from '@/lib/routes';
 import { useSeo } from '@/lib/seo';
 
-const SEO = {
-  en: {
-    title: 'Industry Solutions | Steel Buildings by Application | ZhongSai',
-    description:
-      'Steel structure solutions for manufacturing, logistics, retail, public, agricultural, mining, aviation and special applications. Pain points solved. Get a free quote!',
-  },
-  zh: {
-    title: '钢结构行业解决方案 | 按应用场景选型 | 中赛钢构',
-    description: '覆盖工业制造、物流仓储、商业零售、公共建筑、农业养殖、矿业能源、航空与特殊用途的钢结构解决方案，免费获取方案与报价！',
-  },
-};
+const SEO = PAGE_SEO.solutions;
 
 export default function SolutionsPage() {
   const { hash } = useLocation();
@@ -107,7 +99,7 @@ export default function SolutionsPage() {
                     </Link>
                   )}
                   <Button asChild size="sm" variant="outline">
-                    <Link to="/contact">{t('common.discussProject')}</Link>
+                    <Link to="/contact#quote-form">{t('common.discussProject')}</Link>
                   </Button>
                 </div>
               </article>

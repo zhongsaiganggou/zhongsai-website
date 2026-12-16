@@ -1,5 +1,7 @@
 // EXPORTS: IProject, MOCK_PROJECTS
-export type ProjectRegion = 'southeast-asia' | 'middle-east' | 'africa' | 'latin-america'
+import { assetUrl } from '@/lib/images';
+
+export type ProjectRegion = 'southeast-asia' | 'greater-china' | 'middle-east' | 'africa' | 'latin-america'
 
 export interface IProject {
   id: string
@@ -7,11 +9,11 @@ export interface IProject {
   region: ProjectRegion
   location: string
   productType: string
-  area: string
+  area?: string
   steelWeight: string
-  duration: string
-  rating: number
-  testimonial: string
+  duration?: string
+  rating?: number
+  testimonial?: string
   imageUrl: string
 }
 
@@ -23,11 +25,11 @@ export const MOCK_PROJECTS: IProject[] = [
     location: 'Kuala Lumpur, Malaysia',
     productType: 'Steel Warehouse',
     area: '8,000 m²',
-    steelWeight: '620 tons',
+    steelWeight: '620 t',
     duration: '25 days',
     rating: 5,
     testimonial: 'CIDB certified, smooth customs clearance, delivered on time.',
-    imageUrl: '/spark/app/app_17cj5rqdht1/runtime/api/v1/storage/object/bucket_aadkq7wpmlklo_static/static%2Faadlddyjxncfy_ve_miaoda',
+    imageUrl: assetUrl('/images/proj-malaysia.jpg'),
   },
   {
     id: '2',
@@ -36,11 +38,11 @@ export const MOCK_PROJECTS: IProject[] = [
     location: 'Dubai, UAE',
     productType: 'Steel Workshop',
     area: '5,500 m²',
-    steelWeight: '480 tons',
+    steelWeight: '480 t',
     duration: '20 days',
     rating: 5,
     testimonial: 'High-temp anti-corrosion coating passed inspection in one go.',
-    imageUrl: '/spark/app/app_17cj5rqdht1/runtime/api/v1/storage/object/bucket_aadkq7wpmlklo_static/static%2Faadlddzfn4cmw_ve_miaoda',
+    imageUrl: assetUrl('/images/proj-uae.jpg'),
   },
   {
     id: '3',
@@ -49,11 +51,11 @@ export const MOCK_PROJECTS: IProject[] = [
     location: 'Lagos, Nigeria',
     productType: 'Steel Workshop',
     area: '6,200 m²',
-    steelWeight: '540 tons',
+    steelWeight: '540 t',
     duration: '28 days',
     rating: 5,
     testimonial: 'Numbered parts made assembly easy for local workers.',
-    imageUrl: '/spark/app/app_17cj5rqdht1/runtime/api/v1/storage/object/bucket_aadkq7wpmlklo_static/static%2Faadlddzw3fqfs_ve_miaoda',
+    imageUrl: assetUrl('/images/proj-nigeria.jpg'),
   },
   {
     id: '4',
@@ -62,10 +64,164 @@ export const MOCK_PROJECTS: IProject[] = [
     location: 'São Paulo, Brazil',
     productType: 'Steel Warehouse',
     area: '9,800 m²',
-    steelWeight: '760 tons',
+    steelWeight: '760 t',
     duration: '30 days',
     rating: 5,
     testimonial: 'Full accessory package saved us weeks of local sourcing.',
-    imageUrl: '/spark/app/app_17cj5rqdht1/runtime/api/v1/storage/object/bucket_aadkq7wpmlklo_static/static%2Faadlddz4g2ijy_ve_miaoda',
+    imageUrl: assetUrl('/images/proj-brazil.jpg'),
+  },
+  // —— 以下 17 条来自公司交付项目档案 (《将作重工简介》)，与上方市场案例同网格展示 ——
+  {
+    id: 'ref-lta-cr101',
+    name: 'LTA CR101 Metro Depot',
+    region: 'southeast-asia',
+    location: 'Singapore (LTA)',
+    productType: 'Metro & Rail Structures',
+    steelWeight: '12,000 t',
+    imageUrl: assetUrl('/images/ref-metro-depot.jpg'),
+  },
+  {
+    id: 'ref-lta-j102',
+    name: 'LTA J102 Metro Station Roof',
+    region: 'southeast-asia',
+    location: 'Singapore (LTA)',
+    productType: 'Metro & Rail Structures',
+    steelWeight: '2,000 t',
+    imageUrl: assetUrl('/images/ref-metro-roof-1.jpg'),
+  },
+  {
+    id: 'ref-lta-j107',
+    name: 'LTA J107 Metro Station Roof (Gek Poh)',
+    region: 'southeast-asia',
+    location: 'Singapore (LTA)',
+    productType: 'Metro & Rail Structures',
+    steelWeight: '1,200 t',
+    imageUrl: assetUrl('/images/ref-metro-roof-2.jpg'),
+  },
+  {
+    id: 'ref-t2c',
+    name: 'Changi Airport Terminal 2 Connect (T2C)',
+    region: 'southeast-asia',
+    location: 'Singapore (Changi Airport)',
+    productType: 'Airport Facilities',
+    steelWeight: '4,500 t',
+    imageUrl: assetUrl('/images/ref-airport.jpg'),
+  },
+  {
+    id: 'ref-sentosa',
+    name: 'Waterfront Hotel Kingpost, Resorts World Sentosa',
+    region: 'southeast-asia',
+    location: 'Singapore (Sentosa)',
+    productType: 'Hospitality & Resorts',
+    steelWeight: '2,670 t',
+    imageUrl: assetUrl('/images/ref-hotel-kingpost.jpg'),
+  },
+  {
+    id: 'ref-sats',
+    name: 'SATS New Cargo Centre, Changi Airport',
+    region: 'southeast-asia',
+    location: 'Singapore (Changi Airport)',
+    productType: 'Airport Facilities',
+    steelWeight: '200 t',
+    imageUrl: assetUrl('/images/ref-cargo.jpg'),
+  },
+  {
+    id: 'ref-perennial',
+    name: 'Perennial Business City 8-Storey Warehouse Extension',
+    region: 'southeast-asia',
+    location: 'Singapore',
+    productType: 'Steel Warehouse',
+    steelWeight: '1,100 t',
+    imageUrl: assetUrl('/images/ref-perennial.jpg'),
+  },
+  {
+    id: 'ref-londoner',
+    name: 'The Londoner Macao',
+    region: 'greater-china',
+    location: 'Macao, China',
+    productType: 'Hospitality & Resorts',
+    steelWeight: '8,000 t',
+    imageUrl: assetUrl('/images/ref-galaxy-hotel.jpg'),
+  },
+  {
+    id: 'ref-galaxy',
+    name: 'Galaxy 3D Hotel Macao',
+    region: 'greater-china',
+    location: 'Macao, China',
+    productType: 'Hospitality & Resorts',
+    steelWeight: '6,800 t',
+    imageUrl: assetUrl('/images/ref-galaxy-hotel.jpg'),
+  },
+  {
+    id: 'ref-athletes-center',
+    name: 'Macao Athletes Training & Concentration Centre',
+    region: 'greater-china',
+    location: 'Macao, China',
+    productType: 'Stadium & Arena',
+    steelWeight: '14,000 t',
+    imageUrl: assetUrl('/images/ref-arena.jpg'),
+  },
+  {
+    id: 'ref-cod-phase2',
+    name: 'City of Dreams Phase 2 — Water Park & Theatre',
+    region: 'greater-china',
+    location: 'Macao, China',
+    productType: 'Theme Park & Theatre',
+    steelWeight: '5,000 t',
+    imageUrl: assetUrl('/images/ref-waterpark.jpg'),
+  },
+  {
+    id: 'ref-wangsha',
+    name: 'Mong Ha (WangSha) Stadium, Macao',
+    region: 'greater-china',
+    location: 'Macao, China',
+    productType: 'Stadium & Arena',
+    steelWeight: '4,000 t',
+    imageUrl: assetUrl('/images/ref-wangsha-stadium.jpg'),
+  },
+  {
+    id: 'ref-ckr',
+    name: 'Central Kowloon Route — Yau Ma Tei East Noise Enclosures',
+    region: 'greater-china',
+    location: 'Hong Kong, China',
+    productType: 'Public Infrastructure',
+    steelWeight: '7,000 t',
+    imageUrl: assetUrl('/images/ref-noise.jpg'),
+  },
+  {
+    id: 'ref-saumauPing',
+    name: 'Sau Mau Ping Pedestrian Bridge, Hong Kong',
+    region: 'greater-china',
+    location: 'Hong Kong, China',
+    productType: 'Public Infrastructure',
+    steelWeight: '2,100 t',
+    imageUrl: assetUrl('/images/ref-bridge.jpg'),
+  },
+  {
+    id: 'ref-chiwan',
+    name: 'Shenzhen Chiwan Parking Complex',
+    region: 'greater-china',
+    location: 'Shenzhen, Guangdong',
+    productType: 'Parking Structure',
+    steelWeight: '14,000 t',
+    imageUrl: assetUrl('/images/ref-parking.jpg'),
+  },
+  {
+    id: 'ref-mingyang',
+    name: 'Mingyang Wind Turbine Equipment Factory',
+    region: 'greater-china',
+    location: 'Yangjiang, Guangdong',
+    productType: 'Steel Workshop',
+    steelWeight: '—',
+    imageUrl: assetUrl('/images/ref-heavyplant.jpg'),
+  },
+  {
+    id: 'ref-nscr',
+    name: 'NSCR North-South Commuter Railway Stations (Malolos–Tutuban)',
+    region: 'southeast-asia',
+    location: 'Guiguinto & Balagtas, Philippines',
+    productType: 'Metro & Rail Structures',
+    steelWeight: '—',
+    imageUrl: assetUrl('/images/ref-railway.jpg'),
   },
 ]

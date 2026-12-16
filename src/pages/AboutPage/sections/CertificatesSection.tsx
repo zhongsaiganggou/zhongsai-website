@@ -23,15 +23,15 @@ function CertificateRows({ rows }: { rows: ICertificate[] }) {
         {rows.map((c) => (
           <TableRow key={c.id}>
             <TableCell className="font-medium align-top">
-              <span className="block max-w-[300px]">{c.nameEn}</span>
-              <span className="block max-w-[300px] text-xs font-normal text-muted-foreground">{c.nameZh}</span>
+              <span className="block max-w-[300px] whitespace-normal">{c.nameEn}</span>
+              <span className="block max-w-[300px] whitespace-normal text-xs font-normal text-muted-foreground">{c.nameZh}</span>
             </TableCell>
             <TableCell className="whitespace-nowrap tabular-nums align-top">{c.code}</TableCell>
             <TableCell className="align-top">
-              <span className="block max-w-[220px] text-sm">{c.issuer[lang]}</span>
+              <span className="block max-w-[220px] whitespace-normal text-sm">{c.issuer[lang]}</span>
             </TableCell>
             <TableCell className="align-top">
-              <span className="block max-w-[300px] text-sm">{c.scope[lang]}</span>
+              <span className="block max-w-[300px] whitespace-normal text-sm">{c.scope[lang]}</span>
             </TableCell>
             <TableCell className="whitespace-nowrap tabular-nums align-top">{c.validity}</TableCell>
           </TableRow>

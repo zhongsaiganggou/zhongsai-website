@@ -2,7 +2,7 @@
 // import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 // import { Button } from '@/components/ui/button';
 // import { RefreshCw, TrendingUp, PieChart, Clock } from 'lucide-react';
-// import { Link } from 'react-router-dom';
+// import Link from '@/components/Link';
 // import { useRecordData } from '@/hooks/use-example';
 
 // export default function ExamplePage() {

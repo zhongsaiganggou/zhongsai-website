@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { Link } from 'react-router-dom';
+import Link from '@/components/Link';
 import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { Image } from '@/components/ui/image';
@@ -29,7 +29,7 @@ function ProjectsShowcaseSection() {
         </div>
 
         <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {MOCK_PROJECTS.map((p, i) => {
+          {MOCK_PROJECTS.slice(0, 4).map((p, i) => {
             const bi = PROJECT_BILINGUAL[p.id];
             return (
               <motion.div
@@ -58,7 +58,6 @@ function ProjectsShowcaseSection() {
                     <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
                       <span>{p.area}</span>
                       <span>{p.steelWeight}</span>
-                      <span>{p.duration}</span>
                     </div>
                     <blockquote className="text-sm text-muted-foreground border-l-2 border-accent pl-3">
                       “{bi.testimonial[lang]}”

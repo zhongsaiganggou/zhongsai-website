@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
+import Link from '@/components/Link';
 import { useLanguage, useT } from '@/lib/i18n';
 import { useSeo, SITE_URL } from '@/lib/seo';
 import Breadcrumb from '@/components/Breadcrumb';
@@ -7,19 +8,13 @@ import CtaSection from '@/components/CtaSection';
 import { MOCK_PRODUCTS } from '@/data/products';
 import { PRODUCT_BILINGUAL } from '@/lib/content';
 import ProductArticle from './ProductArticle';
+import FactoryPhotoCard from '@/components/FactoryPhotoCard';
+import { PRODUCT_FABRICATION_PHOTO_IDS, factoryPhotos } from '@/lib/factoryPhotos';
+import { PAGE_SEO } from '@/lib/routes';
+import { ArrowRight } from 'lucide-react';
 
 // 每页独立 Title / Meta Description
-const SEO = {
-  en: {
-    title: 'Steel Structure Products | Workshop, Warehouse, Hangar | ZhongSai',
-    description:
-      'Explore 6 prefab steel building series: workshops, warehouses, hangars, commercial, agricultural and special steel structures. Specs included. Get your free quote!',
-  },
-  zh: {
-    title: '钢结构产品系列 | 厂房·仓库·机库 | 中赛钢构',
-    description: '中赛六大预制钢结构产品系列：厂房、仓库、机库、商业、农业与特殊钢结构建筑。规格参数齐全，24 小时内免费报价！',
-  },
-};
+const SEO = PAGE_SEO.products;
 
 // Product 结构化数据 (6 大产品系列), 按语言输出
 function buildProductJsonLd(lang: 'en' | 'zh') {
@@ -40,6 +35,8 @@ const PRODUCT_JSON_LD: Record<'en' | 'zh', ReturnType<typeof buildProductJsonLd>
   en: buildProductJsonLd('en'),
   zh: buildProductJsonLd('zh'),
 };
+
+const FABRICATION_PHOTOS = factoryPhotos(PRODUCT_FABRICATION_PHOTO_IDS);
 
 export default function ProductsPage() {
   const { hash } = useLocation();
@@ -87,12 +84,34 @@ export default function ProductsPage() {
         </div>
       </section>
 
+      {/* 构件制作实拍：说明这些产品背后的加工工序 */}
+      <section className="w-full py-12 md:py-16">
+        <div className="max-w-7xl mx-auto px-4 md:px-6">
+          <div className="max-w-2xl">
+            <h2 className="text-2xl md:text-3xl font-bold">{t('products.fabrication.title')}</h2>
+            <p className="mt-3 text-muted-foreground">{t('products.fabrication.subtitle')}</p>
+          </div>
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {FABRICATION_PHOTOS.map((photo) => (
+              <FactoryPhotoCard key={photo.id} photo={photo} lang={lang} />
+            ))}
+          </div>
+          <Link
+            to="/about"
+            className="mt-6 inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline"
+          >
+            {t('products.fabrication.cta')}
+            <ArrowRight className="size-4" />
+          </Link>
+        </div>
+      </section>
+
       <section className="w-full bg-muted/40 py-12">
         <div className="max-w-5xl mx-auto px-4 md:px-6 text-center space-y-4">
           <h2 className="text-2xl md:text-3xl font-bold">{t('products.notSureTitle')}</h2>
           <p className="text-muted-foreground">
             {t('products.notSureBody')}
-            <Link to="/contact" className="text-primary font-semibold hover:underline">
+            <Link to="/contact#quote-form" className="text-primary font-semibold hover:underline">
               {t('common.contactUsNow')}
             </Link>
           </p>

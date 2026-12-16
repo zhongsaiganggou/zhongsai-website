@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import Link from '@/components/Link';
 import { ChevronRight } from 'lucide-react';
 import { SITE_URL, useJsonLd } from '@/lib/seo';
 import { useLanguage } from '@/lib/i18n';

@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import Link from '@/components/Link';
 import { ArrowRight, MessageCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Image } from '@/components/ui/image';
@@ -15,7 +15,7 @@ export default function HeroSection() {
     { value: '20+', unit: undefined as string | undefined, label: t('hero.stat1') },
     { value: '100,000', unit: lang === 'zh' ? '㎡' : 'sqm', label: t('hero.stat2') },
     { value: '100,000', unit: lang === 'zh' ? '吨' : 'tons', label: t('hero.stat3') },
-    { value: '60+', unit: undefined, label: t('hero.stat4') },
+    { value: '40+', unit: undefined, label: t('hero.stat4') },
   ];
 
   const waUrl = `https://wa.me/${MOCK_COMPANY.whatsapp.replace(/\D/g, '')}`;
@@ -43,7 +43,7 @@ export default function HeroSection() {
               size="lg"
               className="bg-accent text-accent-foreground hover:bg-accent/90 text-base font-semibold"
             >
-              <Link to="/contact">
+              <Link to="/contact#quote-form">
                 {t('common.getFreeQuote')}
                 <ArrowRight className="ml-1 size-4" />
               </Link>

@@ -6,23 +6,18 @@ import CertificatesSection from './sections/CertificatesSection';
 import { Image } from '@/components/ui/image';
 import { MOCK_TEAM, MOCK_TIMELINE } from '@/data/company';
 import { FACTORY_IMAGES } from '@/lib/images';
+import { ABOUT_FACTORY_PHOTO_IDS, factoryPhotos } from '@/lib/factoryPhotos';
+import FactoryPhotoCard from '@/components/FactoryPhotoCard';
 import { ABOUT_STATS, CERTS_BILINGUAL, TEAM_BILINGUAL, TIMELINE_BILINGUAL } from '@/lib/content';
 import { useLanguage, useT } from '@/lib/i18n';
+import { PAGE_SEO } from '@/lib/routes';
 import { useSeo } from '@/lib/seo';
 
-const SEO = {
-  en: {
-    title: 'About ZhongSai | Steel Structure Manufacturer Since 2003',
-    description:
-      '20+ years steel structure manufacturer: 100,000 sqm dual bases, 300+ workers, ISO 9001 & CIDB certified, 700+ containers exported in 2025. Meet our factory!',
-  },
-  zh: {
-    title: '关于中赛钢构 | 20 年钢结构制造与出口',
-    description: '中赛钢构：10 万㎡双生产基地、300+ 工人、ISO 9001 与 CIDB 认证，2025 年出口超 700 标准箱。了解我们的工厂与团队！',
-  },
-};
+const SEO = PAGE_SEO.about;
 
 // 认证图标映射 (CERTS_BILINGUAL.icon → lucide 组件)
+const ABOUT_FLOOR_PHOTOS = factoryPhotos(ABOUT_FACTORY_PHOTO_IDS);
+
 const CERT_ICONS = {
   iso: ShieldCheck,
   cidb: BadgeCheck,
@@ -179,6 +174,19 @@ export default function AboutPage() {
               />
               <figcaption className="p-3 text-sm text-muted-foreground">{t('about.caption3')}</figcaption>
             </figure>
+          </div>
+
+          {/* 生产现场实拍：按工序顺序展示构件从钢板到成品 */}
+          <div className="mt-12">
+            <div className="max-w-2xl">
+              <h3 className="text-xl md:text-2xl font-bold">{t('about.floor.title')}</h3>
+              <p className="mt-2 text-muted-foreground">{t('about.floor.subtitle')}</p>
+            </div>
+            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {ABOUT_FLOOR_PHOTOS.map((photo) => (
+                <FactoryPhotoCard key={photo.id} photo={photo} lang={lang} />
+              ))}
+            </div>
           </div>
         </div>
       </section>

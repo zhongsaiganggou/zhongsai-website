@@ -1,1 +1,9 @@
-/*    /index.html   200
+# 站点根 → 英文站首页
+/            /en/   301
+# 旧的无语言前缀路径 → 英文站对应页（保留既有外链与旧索引）
+/products    /en/products   301
+/solutions   /en/solutions  301
+/projects    /en/projects   301
+/about       /en/about      301
+/contact     /en/contact    301
+# 注意: 这里刻意不写 /* /index.html 200 —— 未命中的路径交给 404.html 返回真实 404 状态

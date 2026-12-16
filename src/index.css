@@ -4,3 +4,6 @@
 @import "tw-animate-css";
 @import "./tailwind-theme.css";
 @import "./typography.css";
+/* 构建对齐：线上现有 CSS 含一条 .truncate（来源为部署时目录里一份锁文件副本被 Tailwind 扫描到），
+   源码中并无裸 truncate 用法。为让仓库构建与线上产物字节一致，显式声明一次；下次正式发版时删除本行即可。 */
+@source inline("truncate");
