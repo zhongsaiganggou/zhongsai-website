@@ -6,4 +6,12 @@
 /projects    /en/projects   301
 /about       /en/about      301
 /contact     /en/contact    301
+# 旧路径的带尾斜杠变体（历史外链常见写法）→ 直接落到最终 200 地址，避免多一跳
+# 说明：既有无斜杠规则落在 /en/…（随后由 Pages 的尾斜杠规范化 308 到 /en/…/），
+#      因此两种变体的落点形态不同是有意的；是否把上面 5 条也改成带斜杠落点，留待下一批次决定。
+/products/   /en/products/  301
+/solutions/  /en/solutions/ 301
+/projects/   /en/projects/  301
+/about/      /en/about/     301
+/contact/    /en/contact/   301
 # 注意: 这里刻意不写 /* /index.html 200 —— 未命中的路径交给 404.html 返回真实 404 状态
