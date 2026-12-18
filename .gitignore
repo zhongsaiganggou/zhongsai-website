@@ -68,3 +68,6 @@ pnpm-lock.yaml
 
 # 站点B v2 直传构建产物（deploy-pages-v2.sh 生成）
 dist-pages/
+
+# 构建期生成的 WebP 副本（scripts/optimize-images.py 产物，不入库）
+public/images/**/*.webp

@@ -9,6 +9,9 @@ set -e
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
+echo "── 0/4 WebP 副本生成 (public/images/*.jpg|png -> 同名 .webp，原始图保留作回退) ──"
+python3 scripts/optimize-images.py
+
 echo "── 1/4 根路径构建 (覆盖平台注入的 /app/<appId> base) ──"
 rm -rf dist-pages
 CLIENT_BASE_PATH="" ASSETS_CDN_PATH="/" STATIC_ASSETS_BASE_URL="" NODE_ENV=production \
@@ -32,6 +35,13 @@ for d in en/about en/contact en/products en/projects en/solutions zh/about zh/co
   grep -q "rel=\"canonical\" href=\"https://zs-steelstructure.com/$d\"" "dist-pages/$d/index.html" || { echo "❌ $d canonical 未自指"; exit 1; }
 done
 grep -q "GTM-KMHJN4F5" dist-pages/index.html || { echo "❌ GTM 注入丢失"; exit 1; }
+
+if ! python3 scripts/optimize-images.py --check; then
+  echo "❌ 存在缺失 .webp 的位图（picture 的 webp 源会 404），终止部署"; exit 1
+fi
+if [ ! -f dist-pages/_headers ]; then
+  echo "❌ dist-pages/_headers 缺失（图片缓存头不会生效），终止部署"; exit 1
+fi
 
 echo "── 4/5 wrangler 部署 (production/main) ──"
 npx wrangler pages deploy dist-pages --project-name zhongsai-website-miaoda --branch main --commit-dirty=true

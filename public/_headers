@@ -1,0 +1,11 @@
+# Cloudflare Pages 响应头（2026-12-18 图片加载优化）
+# 规则只针对具体路径，避免 /* 与细分规则同时命中导致 Cache-Control 被逗号拼接成冲突指令。
+# CF 文档：https://developers.cloudflare.com/pages/configuration/headers/
+
+# 构建产物（文件名带内容哈希，可永久缓存）
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# 站内图片（含 WebP 与 JPEG 回退）：去掉 must-revalidate，允许浏览器与边缘缓存 7 天
+/images/*
+  Cache-Control: public, max-age=604800

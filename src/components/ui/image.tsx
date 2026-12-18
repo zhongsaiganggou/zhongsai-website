@@ -54,6 +54,17 @@ function isTargetSrc(originSrc: string) {
   return SRC_ALLOWLIST.some((item) => originSrc.includes(item));
 }
 
+/**
+ * 站内位图的 WebP 同源副本路径（public/images/ 下每张位图都有同名 .webp，由
+ * scripts/optimize-images.py 生成；原始 jpg/png 保留作兼容回退）。
+ * 非 /images/ 路径、或平台对象存储（走 x-tos-process 处理参数）一律不走 WebP 分支。
+ */
+function webpCandidate(src?: string): string | undefined {
+  if (typeof src !== 'string') return undefined;
+  if (!/\/images\/[^?#]*\.(jpe?g|png)(?:[?#].*)?$/i.test(src)) return undefined;
+  return src.replace(/\.(jpe?g|png)([?#].*)?$/i, '.webp$2');
+}
+
 function supportWebp() {
   try {
     return (
@@ -118,7 +129,8 @@ export const Image = React.forwardRef<HTMLImageElement, ImageProps>(
 
     // 当 src 不在白名单时，直接渲染原生 img，保留所有原生属性
     if (typeof src !== 'string' || !isTargetSrc(src)) {
-      return (
+      const webpSrc = webpCandidate(src);
+      const img = (
         <img
           {...rest}
           ref={ref}
@@ -134,6 +146,14 @@ export const Image = React.forwardRef<HTMLImageElement, ImageProps>(
           loading={loading}
           decoding={decoding}
         />
+      );
+      if (!webpSrc) return img;
+      // <picture> 用 display:contents 拆掉自身盒模型，img 的定位/尺寸/object-cover 行为保持不变
+      return (
+        <picture className="contents">
+          <source srcSet={webpSrc} type="image/webp" />
+          {img}
+        </picture>
       );
     }
 
