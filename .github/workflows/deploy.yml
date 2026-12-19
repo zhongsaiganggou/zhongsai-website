@@ -1,0 +1,63 @@
+name: Deploy to Cloudflare Pages
+
+# 官网2（zs-steelstructure.com）自动部署：推 main → 构建 → 部署 → 线上自检
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# 同一时间只允许一个部署，避免并发发布互相覆盖
+concurrency:
+  group: deploy-zs-steelstructure
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Build & Deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Python deps (WebP 编码)
+        run: pip install --quiet pillow
+
+      # 锁文件里的 resolved 指向国内镜像，CI 改走官方源（内容与 integrity 不变）
+      - name: Point lockfile at npmjs registry
+        run: sed -i 's#https://registry\.npmmirror\.com/#https://registry.npmjs.org/#g' package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      # 固定 wrangler 版本，避免 npx 每次拉最新导致行为漂移
+      # （--no-save --no-package-lock：只落 node_modules，不改 package.json / 锁文件）
+      - name: Pin wrangler
+        run: npm install --no-save --no-package-lock --no-audit --no-fund wrangler@4.25.0
+
+      - name: Build & deploy to Cloudflare Pages
+        env:
+          CLOUDFLARE_EMAIL: ${{ secrets.CLOUDFLARE_EMAIL }}
+          CLOUDFLARE_API_KEY: ${{ secrets.CLOUDFLARE_API_KEY }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: bash scripts/deploy-pages-v2.sh
+
+      - name: Verify production
+        run: bash scripts/verify-production.sh https://zs-steelstructure.com
