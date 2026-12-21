@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { LANGS, absoluteUrl, pageKeyFromPath, splitLangPath } from '@/lib/routes';
+import { LANGS, absoluteUrl, canonicalUrl, pageKeyFromPath, splitLangPath } from '@/lib/routes';
 import type { Lang } from '@/lib/i18n';
 
 // 全站 SEO 工具: 页面 title / meta description / canonical / hreflang / Open Graph / JSON-LD
@@ -9,6 +9,11 @@ import type { Lang } from '@/lib/i18n';
 //   2) hreflang 互标 en / zh / x-default，配合 /en/ /zh/ 独立 URL；
 //   3) title 加锁：运行时若有其它脚本改写 document.title，会被恢复成当前页面标题。
 export const SITE_URL = 'https://zs-steelstructure.com';
+
+// 站级默认分享图：既有真实工地照 hero-factory.jpg 的 1200×630 裁切版（public/images/og-cover.jpg）。
+// 与 scripts/gen-route-html.mjs 的 OG_IMAGE / OG_IMAGE_ALT 必须保持一致（静态页与 SPA 同源）。
+export const OG_IMAGE = `${SITE_URL}/images/og-cover.jpg`;
+export const OG_IMAGE_ALT = 'ZhongSai steel structure fabrication and on-site erection';
 
 export const ORGANIZATION_JSON_LD = {
   '@context': 'https://schema.org',
@@ -46,6 +51,25 @@ function guardTitle() {
     }
   });
   titleObserver.observe(document.head, { subtree: true, childList: true, characterData: true });
+}
+
+// og:image 锁: 平台 app shell（window._appInfo / getAppInfo）会把 og:image 改成应用头像，
+// 实测会变成 /favicon.svg，把分享图整个丢掉。与 title 锁同一套做法，守住站级分享图。
+let lockedOgImage: string | null = null;
+let ogImageObserver: MutationObserver | null = null;
+
+function guardOgImage(content: string) {
+  lockedOgImage = content;
+  const apply = () => {
+    const el = document.head.querySelector<HTMLMetaElement>('meta[property="og:image"]');
+    if (el && lockedOgImage && el.getAttribute('content') !== lockedOgImage) {
+      el.setAttribute('content', lockedOgImage);
+    }
+  };
+  apply();
+  if (ogImageObserver || typeof MutationObserver === 'undefined') return;
+  ogImageObserver = new MutationObserver(apply);
+  ogImageObserver.observe(document.head, { subtree: true, childList: true, attributes: true, attributeFilter: ['content'] });
 }
 
 // 注入 JSON-LD script 标签 (卸载时清理)
@@ -101,7 +125,7 @@ export function useSeo(title: string, description: string, jsonLd: object[] = []
     upsertMeta('name', 'description', description);
 
     // canonical 自指：当前语言 + 当前页面
-    const selfUrl = page ? absoluteUrl(lang, page, SITE_URL) : `${SITE_URL}${pathname.replace(/\/$/, '')}`;
+    const selfUrl = canonicalUrl(page ? absoluteUrl(lang, page, SITE_URL) : `${SITE_URL}${pathname}`);
     upsertLink('canonical', selfUrl);
 
     // hreflang 互标：同页面的 en / zh / x-default
@@ -120,9 +144,14 @@ export function useSeo(title: string, description: string, jsonLd: object[] = []
     upsertMeta('property', 'og:site_name', 'ZhongSai Steel Structure');
     upsertMeta('property', 'og:locale', lang === 'zh' ? 'zh_CN' : 'en_US');
     upsertMeta('property', 'og:locale:alternate', lang === 'zh' ? 'en_US' : 'zh_CN');
+    guardOgImage(OG_IMAGE);
+    upsertMeta('property', 'og:image:width', '1200');
+    upsertMeta('property', 'og:image:height', '630');
+    upsertMeta('property', 'og:image:alt', OG_IMAGE_ALT);
     upsertMeta('name', 'twitter:card', 'summary_large_image');
     upsertMeta('name', 'twitter:title', title);
     upsertMeta('name', 'twitter:description', description);
+    upsertMeta('name', 'twitter:image', OG_IMAGE);
   }, [title, description, pathname]);
 
   useJsonLd(jsonLd);

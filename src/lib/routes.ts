@@ -64,9 +64,17 @@ export function switchLangPath(pathname: string, next: Lang): string {
   return `/${next}${rest === '/' ? '' : rest}`;
 }
 
+/**
+ * 规范化输出形态：CF Pages 对无尾斜杠路径 308 跳到带尾斜杠，
+ * 所以 canonical / hreflang 一律写规范形态，不留一个指向重定向的 URL。
+ */
+export function canonicalUrl(url: string): string {
+  return url.endsWith('/') ? url : `${url}/`;
+}
+
 /** 页面 key → 该语言下的绝对 URL（canonical / hreflang 用） */
 export function absoluteUrl(lang: Lang, page: PageKey, siteUrl: string): string {
-  return `${siteUrl}/${lang}${PAGE_PATHS[page]}`;
+  return canonicalUrl(`${siteUrl}/${lang}${PAGE_PATHS[page]}`);
 }
 
 /** 由 pathname 反查页面 key（未知路径返回 null） */

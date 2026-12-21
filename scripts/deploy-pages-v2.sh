@@ -32,8 +32,13 @@ if grep -rq "60+" dist-pages --include="*.html"; then
   echo "❌ dist-pages 仍存在 60+ 国家表述，终止部署"; exit 1
 fi
 for d in en/about en/contact en/products en/projects en/solutions zh/about zh/contact zh/products zh/projects zh/solutions; do
-  grep -q "rel=\"canonical\" href=\"https://zs-steelstructure.com/$d\"" "dist-pages/$d/index.html" || { echo "❌ $d canonical 未自指"; exit 1; }
+  grep -q "rel=\"canonical\" href=\"https://zs-steelstructure.com/$d/\"" "dist-pages/$d/index.html" || { echo "❌ $d canonical 未自指（应为带尾斜杠规范形态）"; exit 1; }
 done
+# 全站分享图与 hreflang 占位残留检查（404.html 曾出现 /ennull /zhnull）
+grep -q 'property="og:image" content="https://zs-steelstructure.com/images/og-cover.jpg"' dist-pages/en/index.html || { echo "❌ og:image 未注入"; exit 1; }
+if grep -rq 'ennull\|zhnull' dist-pages --include="*.html"; then
+  echo "❌ dist-pages 存在 hreflang 占位残留 (ennull/zhnull)，终止部署"; exit 1
+fi
 grep -q "GTM-KMHJN4F5" dist-pages/index.html || { echo "❌ GTM 注入丢失"; exit 1; }
 
 if ! python3 scripts/optimize-images.py --check; then

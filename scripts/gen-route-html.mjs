@@ -9,6 +9,11 @@ const ROOT = path.resolve(process.cwd());
 // 输出目录：默认平台产物 dist/output；部署 Pages 时可传 dist-pages
 const OUT = path.resolve(ROOT, process.argv[2] || path.join('dist', 'output'));
 const SITE = 'https://zs-steelstructure.com';
+// og:image 站级默认图 = 既有真实工地照 hero-factory.jpg 的 1200×630 裁切版（public/images/og-cover.jpg）
+const OG_IMAGE = `${SITE}/images/og-cover.jpg`;
+const OG_IMAGE_ALT = 'ZhongSai steel structure fabrication and on-site erection';
+// CF Pages 对无尾斜杠路径 308 到带尾斜杠；canonical / hreflang 一律输出规范形态，不留重定向 URL
+const canonicalForm = (url) => (url.endsWith('/') ? url : `${url}/`);
 const LANGS = ['en', 'zh'];
 const PAGES = {
   home: '',
@@ -39,10 +44,17 @@ function head({ title, description, lang, canonical, alternates, noindex }) {
     `<meta property="og:locale" content="${lang === 'zh' ? 'zh_CN' : 'en_US'}">`,
     `<meta property="og:locale:alternate" content="${lang === 'zh' ? 'en_US' : 'zh_CN'}">`,
     `<meta name="twitter:card" content="summary_large_image">`,
+    `<meta property="og:image" content="${OG_IMAGE}">`,
+    `<meta property="og:image:width" content="1200">`,
+    `<meta property="og:image:height" content="630">`,
+    `<meta property="og:image:alt" content="${OG_IMAGE_ALT}">`,
+    `<meta name="twitter:image" content="${OG_IMAGE}">`,
   ];
   if (canonical) tags.push(`<meta property="og:url" content="${canonical}">`, `<link rel="canonical" href="${canonical}">`);
-  for (const alt of LANGS) tags.push(`<link rel="alternate" hreflang="${alt}" href="${SITE}/${alt}${alternates}">`);
-  if (alternates !== null) tags.push(`<link rel="alternate" hreflang="x-default" href="${SITE}/en${alternates}">`);
+  if (alternates !== null) {
+    for (const alt of LANGS) tags.push(`<link rel="alternate" hreflang="${alt}" href="${canonicalForm(`${SITE}/${alt}${alternates}`)}">`);
+    tags.push(`<link rel="alternate" hreflang="x-default" href="${canonicalForm(`${SITE}/en${alternates}`)}">`);
+  }
   if (noindex) tags.push('<meta name="robots" content="noindex, follow">');
   return tags.join('\n    ');
 }
@@ -79,7 +91,7 @@ for (const [page, pagePath] of Object.entries(PAGES)) {
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(
       path.join(dir, 'index.html'),
-      render({ title, description, lang, canonical: `${SITE}/${lang}${pagePath}`, alternates: pagePath }),
+      render({ title, description, lang, canonical: canonicalForm(`${SITE}/${lang}${pagePath}`), alternates: pagePath }),
     );
     written++;
   }
@@ -89,7 +101,7 @@ for (const [page, pagePath] of Object.entries(PAGES)) {
 const home = meta.home.en;
 fs.writeFileSync(
   indexFile,
-  render({ title: home.title, description: home.description, lang: 'en', canonical: `${SITE}/en`, alternates: '' }),
+  render({ title: home.title, description: home.description, lang: 'en', canonical: canonicalForm(`${SITE}/en`), alternates: '' }),
 );
 
 // 真实 404 页：Cloudflare Pages 对未命中路径返回 404 状态并渲染本文件
