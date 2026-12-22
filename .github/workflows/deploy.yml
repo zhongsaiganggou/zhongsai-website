@@ -19,6 +19,10 @@ jobs:
     name: Build & Deploy
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # P1-4① / P2-2：只有 main 分支才进部署 job —— 手动 dispatch 选 tag 或任意分支都不部署。
+    #（此前 tag 方向被允许：dispatch 一个 tag ref 也会以 --branch main 把该 tag 的构建推到生产，
+    # 2026-12-22 删掉 startsWith(github.ref, 'refs/tags/') 这一支。）
+    if: github.ref == 'refs/heads/main'
 
     steps:
       - name: Checkout
@@ -40,24 +44,46 @@ jobs:
       - name: Install Python deps (WebP 编码)
         run: pip install --quiet pillow
 
-      # 锁文件里的 resolved 指向国内镜像，CI 改走官方源（内容与 integrity 不变）
-      - name: Point lockfile at npmjs registry
-        run: sed -i 's#https://registry\.npmmirror\.com/#https://registry.npmjs.org/#g' package-lock.json
-
-      - name: Install dependencies
-        run: npm ci
+      # 2026-12-22（P1 阻断项修复）：删掉原「sed 改写 package-lock.json」步骤。
+      # 那一步把 949 处 registry.npmmirror.com 换成 registry.npmjs.org，锁文件字节 505,295 → 501,499，
+      # 于是 CI 工作树每跑必脏 —— 与 deploy-pages-v2.sh 的「git status 必须为空」护栏直接互斥，
+      # 任何 main 推送都会在构建步骤 exit 1。基线 630f8d0a 之所以没炸，是因为它无条件带
+      # --commit-dirty=true 关掉了 wrangler 的脏树护栏（本补丁同时删掉了那个容忍）。
+      # 现在的做法：锁文件保持入库形态不动，只在 npm 解析时把源指向官方 registry
+      # （--replace-registry-host=always 只作用于本次解析，不写回 package-lock.json）。
+      - name: Install dependencies (官方 registry，不改锁文件)
+        run: npm ci --registry=https://registry.npmjs.org/ --replace-registry-host=always
 
       # 固定 wrangler 版本，避免 npx 每次拉最新导致行为漂移
       # （--no-save --no-package-lock：只落 node_modules，不改 package.json / 锁文件）
       - name: Pin wrangler
         run: npm install --no-save --no-package-lock --no-audit --no-fund wrangler@4.25.0
 
+      # P1-4②：不带 --allow-dirty —— CI 工作树必须是干净的，部署产物只来自本次 commit；
+      # 脚本会自己判定 git status 为空，否则直接失败退出（不再依赖 --commit-dirty=true 关掉护栏）。
+      # 脚本内第 3.6 步生成 dist-pages/_build.json（commit + 构建时间 + 文件清单）并随产物发布。
       - name: Build & deploy to Cloudflare Pages
         env:
           CLOUDFLARE_EMAIL: ${{ secrets.CLOUDFLARE_EMAIL }}
           CLOUDFLARE_API_KEY: ${{ secrets.CLOUDFLARE_API_KEY }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          GITHUB_SHA: ${{ github.sha }}
         run: bash scripts/deploy-pages-v2.sh
+
+      # P1-4③：manifest 另存为 Actions artifact，便于事后审计（产物内已随部署发布一份）
+      - name: Upload build manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-manifest-${{ github.sha }}
+          path: dist-pages/_build.json
+          retention-days: 30
 
       - name: Verify production
         run: bash scripts/verify-production.sh https://zs-steelstructure.com
+
+      # P1-3：部署后门禁 —— _redirects 301 矩阵 / sitemap.xml / og 四件套 / manifest 一致性，
+      # 任一不过即 FAIL（不是警告）。EXPECT_COMMIT 让线上 manifest 与本 job 的 commit 对齐。
+      - name: Post-deploy gate
+        env:
+          EXPECT_COMMIT: ${{ github.sha }}
+        run: bash scripts/post-deploy-gate.sh https://zs-steelstructure.com
